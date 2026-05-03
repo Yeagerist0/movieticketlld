@@ -7,8 +7,10 @@ import models.*;
 import strategies.PricingStrategy;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -75,6 +77,13 @@ public class BookingService {
      * @return        MovieTicket (confirmed invoice)
      */
     public MovieTicket bookTickets(String showId, List<String> seatIds, User user) {
+        if (seatIds == null || seatIds.isEmpty()) {
+            throw new IllegalArgumentException("At least one seatId is required");
+        }
+        Set<String> uniqueSeats = new HashSet<>(seatIds);
+        if (uniqueSeats.size() != seatIds.size()) {
+            throw new IllegalArgumentException("Duplicate seatIds in booking request");
+        }
         Show show = shows.get(showId);
         if (show == null) throw new ShowNotFoundException("Show not found: " + showId);
 
@@ -125,8 +134,13 @@ public class BookingService {
             return MovieTicket.create(booking);
 
         } catch (Exception e) {
-            // Payment failed — roll back
-            show.releaseSeats(seatIds);
+            // Payment failed — roll back under show lock
+            show.getShowLock().lock();
+            try {
+                show.releaseSeats(seatIds);
+            } finally {
+                show.getShowLock().unlock();
+            }
             seatLockService.releaseLocks(showId, seatIds);
             booking.setStatus(BookingStatus.CANCELLED);
             throw new RuntimeException("Payment failed, seats released: " + e.getMessage(), e);
