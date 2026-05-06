@@ -49,18 +49,21 @@ public class SeatLockService {
      * Called AFTER the Show-level pessimistic lock confirms availability.
      */
     public boolean lockSeat(String showId, String seatId, String userId) {
-        String key  = key(showId, seatId);
-        SeatLock existing = locks.get(key);
-
-        // Allow re-lock if previous lock expired or belongs to same user
-        if (existing != null && !existing.isExpired() && !existing.getUserId().equals(userId)) {
-            return false;
+        if (showId == null || showId.isBlank() || seatId == null || seatId.isBlank()
+                || userId == null || userId.isBlank()) {
+            throw new IllegalArgumentException("showId, seatId, and userId are required");
         }
-
-        SeatLock lock = SeatLock.create(seatId, showId, userId,
-                                        LocalDateTime.now().plusMinutes(LOCK_TIMEOUT_MINUTES));
-        locks.put(key, lock);
-        return true;
+        String key = key(showId, seatId);
+        final boolean[] acquired = {false};
+        locks.compute(key, (k, existing) -> {
+            if (existing != null && !existing.isExpired() && !existing.getUserId().equals(userId)) {
+                return existing;
+            }
+            acquired[0] = true;
+            return SeatLock.create(seatId, showId, userId,
+                    LocalDateTime.now().plusMinutes(LOCK_TIMEOUT_MINUTES));
+        });
+        return acquired[0];
     }
 
     /** Releases locks for all seats after payment success or failure. */
