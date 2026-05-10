@@ -21,6 +21,12 @@ public class PaymentService {
      * In production: throw PaymentFailedException on gateway error.
      */
     public Payment processPayment(String bookingId, double amount) {
+        if (bookingId == null || bookingId.isBlank()) {
+            throw new IllegalArgumentException("bookingId is required");
+        }
+        if (amount <= 0 || Double.isNaN(amount)) {
+            throw new IllegalArgumentException("Payment amount must be positive");
+        }
         System.out.println("  [Payment] Processing ₹" + amount + " for booking " + bookingId);
         Payment payment = Payment.create(bookingId, amount);
         payment.setStatus(PaymentStatus.SUCCESS);
@@ -33,6 +39,12 @@ public class PaymentService {
      * Refund amount respects cancellation policy (computed externally).
      */
     public Refund processRefund(String bookingId, double refundAmount) {
+        if (bookingId == null || bookingId.isBlank()) {
+            throw new IllegalArgumentException("bookingId is required");
+        }
+        if (refundAmount < 0 || Double.isNaN(refundAmount)) {
+            throw new IllegalArgumentException("Refund amount cannot be negative");
+        }
         System.out.println("  [Refund] Processing ₹" + refundAmount + " for booking " + bookingId);
         Refund refund = Refund.create(bookingId, refundAmount);
         System.out.println("  [Refund] SUCCESS — " + refund);
