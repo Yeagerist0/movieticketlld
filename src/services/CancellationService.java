@@ -39,6 +39,9 @@ public class CancellationService {
      * @return          Refund details
      */
     public Refund cancelBooking(String bookingId) {
+        if (bookingId == null || bookingId.isBlank()) {
+            throw new IllegalArgumentException("bookingId is required");
+        }
         Booking booking = bookingService.getBooking(bookingId);
 
         if (booking.getStatus() != BookingStatus.CONFIRMED) {
@@ -47,6 +50,9 @@ public class CancellationService {
         }
 
         Show show = booking.getShow();
+        if (show == null) {
+            throw new IllegalStateException("Booking has no associated show");
+        }
 
         // Release seats back to AVAILABLE
         show.getShowLock().lock();
