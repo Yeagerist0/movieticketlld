@@ -1,7 +1,10 @@
+import enums.BookingStatus;
 import enums.SeatType;
+import exceptions.InvalidCancellationException;
 import exceptions.SeatNotAvailableException;
 import models.*;
 import services.*;
+import strategies.DynamicPricingStrategy;
 import strategies.StandardPricingStrategy;
 
 import java.time.LocalDateTime;
@@ -82,6 +85,35 @@ public class BookingServiceTest {
         assert wins.get() == 1 : "Expected exactly 1 winner, got " + wins.get();
         assert conflicts.get() == 1 : "Expected exactly 1 conflict, got " + conflicts.get();
 
+        // Payment bounds checks
+        boolean threwPay = false;
+        try {
+            payments.processPayment("b1", 0);
+        } catch (IllegalArgumentException expected) {
+            threwPay = true;
+        }
+        assert threwPay : "Expected IllegalArgumentException for zero payment";
+
+        // Dynamic pricing weekend evening multiplier (1.5x)
+        Show satEvening = shows.addShow(movie, screen, LocalDateTime.of(2026, 5, 9, 20, 0));
+        double dynamicPrice = DynamicPricingStrategy.create().calculateTotal(satEvening, List.of(seats.get(1)));
+        assert dynamicPrice == 225.0 : "Expected 150 * 1.5 = 225.0, got " + dynamicPrice;
+
+        // Cancellation releases seats and rejects double cancellation
+        Booking b2 = bookings.bookTickets(satEvening.getId(), List.of(seats.get(1).getId()), bob).getBooking();
+        CancellationService canceller = CancellationService.create(bookings, payments);
+        canceller.cancelBooking(b2.getId());
+        assert b2.getStatus() == BookingStatus.CANCELLED;
+
+        boolean threwDoubleCancel = false;
+        try {
+            canceller.cancelBooking(b2.getId());
+        } catch (InvalidCancellationException expected) {
+            threwDoubleCancel = true;
+        }
+        assert threwDoubleCancel : "Double cancellation must be rejected";
+
+        locks.shutdown();
         System.out.println("BookingServiceTest passed.");
     }
 }
