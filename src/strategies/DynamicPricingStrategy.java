@@ -33,9 +33,18 @@ public class DynamicPricingStrategy implements PricingStrategy {
 
     @Override
     public double calculateTotal(Show show, List<Seat> seats) {
+        if (show == null || show.getStartTime() == null) {
+            throw new IllegalArgumentException("Show and start time are required");
+        }
+        if (seats == null || seats.isEmpty()) {
+            return 0.0;
+        }
         double multiplier = getMultiplier(show);
         double total = 0;
         for (Seat seat : seats) {
+            if (seat == null || seat.getSeatType() == null) {
+                throw new IllegalArgumentException("Seat and seatType must not be null");
+            }
             total += baseRateFor(seat.getSeatType()) * multiplier;
         }
         return Math.round(total * 100.0) / 100.0;
