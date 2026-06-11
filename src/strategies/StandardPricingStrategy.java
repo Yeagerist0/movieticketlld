@@ -26,8 +26,14 @@ public class StandardPricingStrategy implements PricingStrategy {
 
     @Override
     public double calculateTotal(Show show, List<Seat> seats) {
+        if (seats == null || seats.isEmpty()) {
+            return 0.0;
+        }
         double total = 0;
         for (Seat seat : seats) {
+            if (seat == null || seat.getSeatType() == null) {
+                throw new IllegalArgumentException("Seat and seatType must not be null");
+            }
             total += rateFor(seat.getSeatType());
         }
         return total;
