@@ -113,6 +113,18 @@ public class BookingServiceTest {
         }
         assert threwDoubleCancel : "Double cancellation must be rejected";
 
+        // Standard pricing handles empty lists cleanly
+        assert StandardPricingStrategy.create().calculateTotal(satEvening, List.of()) == 0.0;
+
+        // ShowService guards null scheduling params
+        boolean threwBadShow = false;
+        try {
+            shows.addShow(null, screen, LocalDateTime.now());
+        } catch (IllegalArgumentException expected) {
+            threwBadShow = true;
+        }
+        assert threwBadShow : "Expected IllegalArgumentException for null movie";
+
         locks.shutdown();
         System.out.println("BookingServiceTest passed.");
     }
