@@ -36,6 +36,9 @@ public class ShowService {
      * Write lock inside Screen.addShow() prevents concurrent admin corruption.
      */
     public Show addShow(Movie movie, Screen screen, LocalDateTime startTime) {
+        if (movie == null || screen == null || startTime == null) {
+            throw new IllegalArgumentException("movie, screen, and startTime are required");
+        }
         List<Seat> seats = screen.getSeats();
         Show show = Show.create(movie, screen, startTime, seats);
 
@@ -51,6 +54,9 @@ public class ShowService {
     }
 
     public Show getShow(String showId) {
+        if (showId == null || showId.isBlank()) {
+            return null;
+        }
         return showRegistry.get(showId);
     }
 }
