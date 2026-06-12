@@ -77,6 +77,9 @@ public class BookingService {
      * @return        MovieTicket (confirmed invoice)
      */
     public MovieTicket bookTickets(String showId, List<String> seatIds, User user) {
+        if (showId == null || showId.isBlank() || user == null) {
+            throw new IllegalArgumentException("showId and user are required");
+        }
         if (seatIds == null || seatIds.isEmpty()) {
             throw new IllegalArgumentException("At least one seatId is required");
         }
