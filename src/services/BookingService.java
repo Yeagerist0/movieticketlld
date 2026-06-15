@@ -158,6 +158,15 @@ public class BookingService {
 
     public Map<String, Booking> getAllBookings() { return bookings; }
 
+    public List<Booking> getBookingsForUser(String userId) {
+        if (userId == null || userId.isBlank()) return List.of();
+        List<Booking> out = new ArrayList<>();
+        for (Booking b : bookings.values()) {
+            if (b.getUser().getId().equals(userId)) out.add(b);
+        }
+        return out;
+    }
+
     // ── Helpers ───────────────────────────────────────────────────────────────
 
     private List<Seat> resolveSeats(Show show, List<String> seatIds) {
