@@ -156,6 +156,16 @@ public class BookingService {
         return b;
     }
 
+    public int getAvailableSeatCount(String showId) {
+        Show show = shows.get(showId);
+        if (show == null) throw new ShowNotFoundException("Show not found: " + showId);
+        int count = 0;
+        for (enums.SeatStatus st : show.getAllSeatStatuses().values()) {
+            if (st == enums.SeatStatus.AVAILABLE) count++;
+        }
+        return count;
+    }
+
     public Map<String, Booking> getAllBookings() { return bookings; }
 
     public List<Booking> getBookingsForUser(String userId) {
