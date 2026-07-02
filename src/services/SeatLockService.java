@@ -82,6 +82,22 @@ public class SeatLockService {
         return true;
     }
 
+    public int countActiveLocks(String showId) {
+        sweepExpired();
+        String prefix = showId + "::";
+        int count = 0;
+        for (String k : locks.keySet()) {
+            if (k.startsWith(prefix)) count++;
+        }
+        return count;
+    }
+
+    public int purgeExpiredLocks() {
+        int before = locks.size();
+        sweepExpired();
+        return Math.max(0, before - locks.size());
+    }
+
     private void sweepExpired() {
         locks.entrySet().removeIf(e -> e.getValue().isExpired());
     }
