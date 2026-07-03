@@ -68,6 +68,7 @@ public class SeatLockService {
 
     /** Releases locks for all seats after payment success or failure. */
     public void releaseLocks(String showId, List<String> seatIds) {
+        if (showId == null || seatIds == null) return;
         for (String seatId : seatIds) locks.remove(key(showId, seatId));
     }
 
