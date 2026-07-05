@@ -63,6 +63,7 @@ public class BookingService {
     }
 
     public void registerShow(Show show) {
+        if (show == null) throw new IllegalArgumentException("show must not be null");
         shows.put(show.getId(), show);
     }
 
