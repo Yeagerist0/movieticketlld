@@ -31,6 +31,9 @@ public class MovieService {
 
     /** Admin: registers a new movie in the system. */
     public Movie addMovie(String title, String genre, int durationMinutes, String language) {
+        if (title == null || title.isBlank() || durationMinutes <= 0) {
+            throw new IllegalArgumentException("Movie title and positive duration required");
+        }
         Movie movie = Movie.create(title, genre, durationMinutes, language);
         movies.put(movie.getId(), movie);
         System.out.println("  [Admin] Movie added: " + movie);
