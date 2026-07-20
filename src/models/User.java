@@ -16,6 +16,9 @@ public class User {
     }
 
     public static User create(String name, String email, String phone) {
+        if (name == null || name.isBlank() || email == null || !email.contains("@")) {
+            throw new IllegalArgumentException("Valid user name and email are required");
+        }
         return new User(name, email, phone);
     }
 
