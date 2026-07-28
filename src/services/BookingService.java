@@ -167,7 +167,7 @@ public class BookingService {
         return count;
     }
 
-    public Map<String, Booking> getAllBookings() { return bookings; }
+    public Map<String, Booking> getAllBookings() { return java.util.Collections.unmodifiableMap(bookings); }
 
     public List<Booking> getBookingsForUser(String userId) {
         if (userId == null || userId.isBlank()) return List.of();
