@@ -44,14 +44,17 @@ public class CancellationService {
         }
         Booking booking = bookingService.getBooking(bookingId);
 
-        if (booking.getStatus() != BookingStatus.CONFIRMED) {
-            throw new InvalidCancellationException(
-                "Cannot cancel booking in state: " + booking.getStatus());
-        }
-
-        Show show = booking.getShow();
-        if (show == null) {
-            throw new IllegalStateException("Booking has no associated show");
+        Show show;
+        synchronized (booking) {
+            if (booking.getStatus() != BookingStatus.CONFIRMED) {
+                throw new InvalidCancellationException(
+                    "Cannot cancel booking in state: " + booking.getStatus());
+            }
+            show = booking.getShow();
+            if (show == null) {
+                throw new IllegalStateException("Booking has no associated show");
+            }
+            booking.setStatus(BookingStatus.CANCELLED);
         }
 
         // Release seats back to AVAILABLE
@@ -63,8 +66,6 @@ public class CancellationService {
         } finally {
             show.getShowLock().unlock();
         }
-
-        booking.setStatus(BookingStatus.CANCELLED);
 
         // Compute refund
         double refundAmount = computeRefund(booking, show);
