@@ -29,6 +29,9 @@ public class CancellationService {
     }
 
     public static CancellationService create(BookingService bookingService, PaymentService paymentService) {
+        if (bookingService == null || paymentService == null) {
+            throw new IllegalArgumentException("bookingService and paymentService are required");
+        }
         return new CancellationService(bookingService, paymentService);
     }
 
