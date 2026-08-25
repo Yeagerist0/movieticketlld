@@ -157,6 +157,16 @@ public class BookingService {
         return b;
     }
 
+    public double getConfirmedRevenue(String showId) {
+        double sum = 0.0;
+        for (Booking b : bookings.values()) {
+            if (b.getShow().getId().equals(showId) && b.getStatus() == BookingStatus.CONFIRMED) {
+                sum += b.getTotalAmount();
+            }
+        }
+        return Math.round(sum * 100.0) / 100.0;
+    }
+
     public int getAvailableSeatCount(String showId) {
         Show show = shows.get(showId);
         if (show == null) throw new ShowNotFoundException("Show not found: " + showId);
