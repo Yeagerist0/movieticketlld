@@ -191,7 +191,6 @@ public class BookingService {
     // ── Helpers ───────────────────────────────────────────────────────────────
 
     private List<Seat> resolveSeats(Show show, List<String> seatIds) {
-        Map<String, enums.SeatStatus> statuses = show.getAllSeatStatuses();
         List<Seat> result = new ArrayList<>();
         for (Seat seat : show.getScreen().getSeats()) {
             if (seatIds.contains(seat.getId())) {
