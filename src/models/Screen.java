@@ -31,6 +31,9 @@ public class Screen {
     }
 
     public static Screen create(String name, Theatre theatre, List<Seat> seats) {
+        if (name == null || name.isBlank() || theatre == null || seats == null || seats.isEmpty()) {
+            throw new IllegalArgumentException("Screen name, theatre, and seats are required");
+        }
         return new Screen(name, theatre, seats);
     }
 
