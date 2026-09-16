@@ -29,6 +29,9 @@ public class TheatreService {
 
     /** Admin: registers a new theatre. */
     public Theatre addTheatre(String name, City city, String address) {
+        if (name == null || name.isBlank() || city == null) {
+            throw new IllegalArgumentException("Theatre name and city are required");
+        }
         Theatre theatre = Theatre.create(name, city, address);
         cityTheatres.computeIfAbsent(city.getName(), k -> Collections.synchronizedList(new ArrayList<>()))
                     .add(theatre);
