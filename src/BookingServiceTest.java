@@ -5,6 +5,7 @@ import exceptions.SeatNotAvailableException;
 import models.*;
 import services.*;
 import strategies.DynamicPricingStrategy;
+import strategies.PromoPricingStrategy;
 import strategies.StandardPricingStrategy;
 
 import java.time.LocalDateTime;
@@ -124,6 +125,12 @@ public class BookingServiceTest {
             threwBadShow = true;
         }
         assert threwBadShow : "Expected IllegalArgumentException for null movie";
+
+        double promo = PromoPricingStrategy.of(DynamicPricingStrategy.create(), 20.0).calculateTotal(satEvening, List.of(seats.get(1)));
+        assert promo == 180.0 : "Expected 20% off 225 = 180, got " + promo;
+        boolean threwPromo = false;
+        try { PromoPricingStrategy.of(StandardPricingStrategy.create(), 95.0); } catch (IllegalArgumentException e) { threwPromo = true; }
+        assert threwPromo : "Expected IllegalArgumentException for >90% discount";
 
         locks.shutdown();
         System.out.println("BookingServiceTest passed.");
