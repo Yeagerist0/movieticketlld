@@ -132,6 +132,11 @@ public class BookingServiceTest {
         try { PromoPricingStrategy.of(StandardPricingStrategy.create(), 95.0); } catch (IllegalArgumentException e) { threwPromo = true; }
         assert threwPromo : "Expected IllegalArgumentException for >90% discount";
 
+        assert bookings.getBookingsForUser(alice.getId()).size() + bookings.getBookingsForUser(bob.getId()).size() == 2;
+        assert bookings.getAvailableSeatCount(show.getId()) == 3;
+        assert bookings.getConfirmedRevenue(show.getId()) == 150.0;
+        assert bookings.getConfirmedRevenue(satEvening.getId()) == 0.0;
+
         locks.shutdown();
         System.out.println("BookingServiceTest passed.");
     }
