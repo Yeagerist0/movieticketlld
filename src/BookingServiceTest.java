@@ -137,6 +137,10 @@ public class BookingServiceTest {
         assert bookings.getConfirmedRevenue(show.getId()) == 150.0;
         assert bookings.getConfirmedRevenue(satEvening.getId()) == 0.0;
 
+        boolean threwNullUser = false;
+        try { bookings.bookTickets(show.getId(), List.of(seats.get(2).getId()), null); } catch (IllegalArgumentException e) { threwNullUser = true; }
+        assert threwNullUser : "Expected IllegalArgumentException for null user";
+
         locks.shutdown();
         System.out.println("BookingServiceTest passed.");
     }
