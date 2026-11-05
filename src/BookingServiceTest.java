@@ -141,6 +141,13 @@ public class BookingServiceTest {
         try { bookings.bookTickets(show.getId(), List.of(seats.get(2).getId()), null); } catch (IllegalArgumentException e) { threwNullUser = true; }
         assert threwNullUser : "Expected IllegalArgumentException for null user";
 
+        boolean threwMovie = false;
+        try { movies.addMovie(" ", "Drama", 90, "En"); } catch (IllegalArgumentException e) { threwMovie = true; }
+        assert threwMovie : "Expected IllegalArgumentException for blank movie title";
+        boolean threwTheatre = false;
+        try { theatres.addTheatre("Cinema", null, "Addr"); } catch (IllegalArgumentException e) { threwTheatre = true; }
+        assert threwTheatre : "Expected IllegalArgumentException for null city";
+
         locks.shutdown();
         System.out.println("BookingServiceTest passed.");
     }
