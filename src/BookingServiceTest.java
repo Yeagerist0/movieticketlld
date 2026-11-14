@@ -148,6 +148,13 @@ public class BookingServiceTest {
         try { theatres.addTheatre("Cinema", null, "Addr"); } catch (IllegalArgumentException e) { threwTheatre = true; }
         assert threwTheatre : "Expected IllegalArgumentException for null city";
 
+        boolean threwEmail = false;
+        try { User.create("Bad", "not-an-email", "123"); } catch (IllegalArgumentException e) { threwEmail = true; }
+        assert threwEmail : "Expected IllegalArgumentException for bad email";
+        boolean threwUnmod = false;
+        try { bookings.getAllBookings().clear(); } catch (UnsupportedOperationException e) { threwUnmod = true; }
+        assert threwUnmod : "getAllBookings must be unmodifiable";
+
         locks.shutdown();
         System.out.println("BookingServiceTest passed.");
     }
