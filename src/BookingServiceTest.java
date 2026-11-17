@@ -155,6 +155,12 @@ public class BookingServiceTest {
         try { bookings.getAllBookings().clear(); } catch (UnsupportedOperationException e) { threwUnmod = true; }
         assert threwUnmod : "getAllBookings must be unmodifiable";
 
+        assert locks.lockSeat("s9", "A1", "u1");
+        assert locks.countActiveLocks("s9") == 1;
+        locks.releaseLocks(null, null);
+        locks.releaseLocks("s9", List.of("A1"));
+        assert locks.countActiveLocks("s9") == 0;
+
         locks.shutdown();
         System.out.println("BookingServiceTest passed.");
     }
