@@ -161,6 +161,10 @@ public class BookingServiceTest {
         locks.releaseLocks("s9", List.of("A1"));
         assert locks.countActiveLocks("s9") == 0;
 
+        boolean threwScreen = false;
+        try { Screen.create("Audi 2", pvr, List.of()); } catch (IllegalArgumentException e) { threwScreen = true; }
+        assert threwScreen : "Expected IllegalArgumentException for empty screen seats";
+
         locks.shutdown();
         System.out.println("BookingServiceTest passed.");
     }
