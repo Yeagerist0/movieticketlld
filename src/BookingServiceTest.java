@@ -165,6 +165,10 @@ public class BookingServiceTest {
         try { Screen.create("Audi 2", pvr, List.of()); } catch (IllegalArgumentException e) { threwScreen = true; }
         assert threwScreen : "Expected IllegalArgumentException for empty screen seats";
 
+        boolean threwBlankCancel = false;
+        try { canceller.cancelBooking("  "); } catch (IllegalArgumentException e) { threwBlankCancel = true; }
+        assert threwBlankCancel : "Expected IllegalArgumentException for blank bookingId";
+
         locks.shutdown();
         System.out.println("BookingServiceTest passed.");
     }
